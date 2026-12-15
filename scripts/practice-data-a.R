@@ -32,14 +32,15 @@ data <- readRDS("data/raw/practice_data.RDS")
 #inspecting data to visualize errors in dataset
 dim(data)
 glimpse(data)
+str(data)
 summary(data)
 
 visdat::vis_dat(data)
 
-inspectdf::inspect_cat(practice_data) |> 
+inspectdf::inspect_cat(data) |> 
   show_plot()
 
-inspectdf::inspect_num(practice_data) |> 
+inspectdf::inspect_num(data) |> 
   show_plot()
 
 #### Answering questions from practice data questions.========

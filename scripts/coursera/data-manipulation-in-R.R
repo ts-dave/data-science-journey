@@ -317,3 +317,210 @@ total_sales_wide_long <- _____ %>%
 all_equal <- all.equal(_____, _____)  # Compare total_sales_long and total_sales_wide
 
 print(all_equal)
+
+
+
+# Column operations practice ----------------------------------------------
+
+# Ungraded Lab: Column Operations Practice
+
+# Install necessary packages (if not already installed)
+# install.packages("tidyverse")  # This line installs the tidyverse package, which includes dplyr and readr.
+
+# Load the tidyverse library
+library(tidyverse)  # This loads the tidyverse package, making its functions available.
+
+# ================================================
+# Activity 1: Load and Examine the Data
+# ================================================
+
+# Load the retail dataset (retail_set5.csv)
+customer_data <- read_csv("data/raw/retail_test5.csv")  # read_csv() from the readr package reads the CSV file into a data frame.
+
+# Examine the data structure
+str(customer_data)  # str() shows the structure of the data frame, including column names and data types. This helps understand the data's organization.
+
+# ================================================
+# Activity 2: Separating Combined Address Data
+# ================================================
+# Separate the address column into street, city, state, and ZIP code.
+
+# Example:
+# Separate the combined 'address' column
+
+# customer_data_clean <- customer_data %>%
+#  separate(Address, into = c("street", "city", "state_zip"), sep = ", ")
+
+
+# Try it Out #1 : For customers in the Phoenix and Seattle regions, separate the address column into street, city, and state_ZIP code.
+
+customer_data |> 
+  separate(Address, into = c("street", "city", "state_ZIP"), sep = "," )
+
+# ================================================
+# Activity 3: Uniting Customer Name Columns
+# ================================================
+# Let's say an example dataset includes first_name and last_name fields and you wanted to convert these into a single, formatted "full_name" column. You could use code similar to the following:
+# Example
+# Unite names into a single column
+# names_united <- customer_data %>%
+#  unite(full_name, first_name, last_name, sep = " ")
+
+
+# Try it Out #1 : Combine FullName and CustomerID fields into a single, formatted "FullName_ID" column. Save to variable called names_united.
+
+names_unites <- customer_data |> 
+  unite(fullname_id, FullName, CustomerID)
+
+# ================================================
+# Activity 4: Manage Addresses with Custom Separators
+# ================================================
+# Separate combined address data using ";" as a custom separator.
+
+# Example dataset
+# address_data <- data.frame(
+#  customer_id = c(101, 102, 103),
+#  address = c("10 Elm Street;Boston;MA;02101", 
+#              "42 Oak Road;Austin;TX;73301", 
+#              "425 Vine St.;Seattle;WA;98101"))
+
+# Separate columns using ";" as the separator
+# address_data_clean <- address_data %>%
+#  separate(address, into = c("street", "city", "state", "zip"), sep = ";")
+
+# Try it Out #1 : For older customer records using semicolons, separate the 'address' column into street, city, state, and zip.
+
+# <YOUR CODE HERE>
+
+
+# ================================================
+# Bringing it all Together
+# ================================================
+
+# Step 1: Unite FullName and CustomerID into a single column
+customer_data <- customer_data %>%
+  ________(FullName_ID, FullName, CustomerID, sep = " ")
+
+# Step 2: Separate the 'Address' column into street, city, and state_zip
+customer_data_clean <- customer_data %>%
+  ________(__________,
+           into = c("________", "________", "________"),
+           sep = ", ")
+
+# Step 3: Preview the cleaned data
+________(customer_data_clean)
+
+
+
+# String functions --------------------------------------------------------
+
+# Ungraded Lab: String Functions in Action
+
+# Install necessary packages (if not already installed)
+# install.packages("tidyverse")  # This line installs the tidyverse package, which includes dplyr and readr.
+
+# Load the tidyverse library
+library(tidyverse)  # This loads the tidyverse package, making its functions available.
+
+# ================================================
+# Activity 1: Detecting Patterns with str_detect()
+# ================================================
+# Check for "iPhone" or "Galaxy" in the ProductDescription column:
+# Example:
+
+# Add stringr library
+library(stringr)
+
+# Load survey dataset
+example_retail_data <- read.csv("data/raw/retail_set6.csv")
+
+# Detect products with "iPhone" or "Galaxy"
+iphone_galaxy_products <- str_detect(example_retail_data$ProductDescription, "iPhone|Galaxy")
+
+# Display the matching rows
+print(example_retail_data[iphone_galaxy_products, ])
+
+
+# Try it Out #1 : Load the datast. Then, detect products with "Pixel" in the ProductDescription column using str_detect().
+
+data6 <- read.csv("data/raw/retail_set6.csv")
+
+data6 |> 
+  filter(str_detect(ProductDescription, "Pixel"))
+
+# Try it Out #2 : Detect products with "Motorola" in the ProductDescription column using str_detect().
+
+data6 |> 
+  filter(str_detect(ProductDescription, "Motorola"))
+
+
+# ================================================
+# Activity 2: Pinpointing Patterns with str_which()
+# ================================================
+# Check for "Unlocked"
+
+# Example:
+# Locate indices of products with "Unlocked"
+# unlocked_indices <- str_which(example_retail_data$ProductDescription, "Unlocked")
+
+# Show the rows at these specific locations
+# print(example_retail_data[unlocked_indices, ])
+
+
+# Try it Out #1 : Locate the row indices of products with "Prepaid" in the ProductDescription column using str_which().
+
+data6 |> 
+  filter(str_which(ProductDescription, "Prepaid"))
+
+# Try it Out #2 : Locate the row indices of products with " Protector" in the ProductDescription column using str_which().
+
+# <YOUR CODE HERE>
+
+
+# ================================================
+# Activity 3: Extracting Key Details with str_extract() and str_extract_all()
+# ================================================
+# Extract storage sizes:
+
+# Example
+# Extract storage sizes from product descriptions
+# storage_sizes <- str_extract(retail_data$ProductDescription, "[0-9]+GB")
+# print(storage_sizes)
+
+
+# Try it Out #1 : Extract colors using str_extract() from the ProductDescription column.
+
+# <YOUR CODE HERE>
+
+
+# ================================================
+# Bringing it all Together
+# ================================================
+
+# Problem #1 : Identify the necessary function(s) and code the solution.
+
+# Goal: Find all products that mention BOTH "128GB" and "Blue" in their descriptions.
+# HINT:
+# Use str_detect() to check if text contains a specific word or number.
+# Use & to require that BOTH conditions must be true.
+
+blue_128gb_products <- retail_data[
+  __________(retail_data$ProductDescription, "_____") &   # Look for "128GB"
+    __________(retail_data$ProductDescription, "_____"),    # Look for "Blue"
+]
+print(_)
+
+
+# Problem #2 : Identify the necessary function(s) and code the solution.
+
+# Goal: Find all "Unlocked" products that are either Blue, White, or Gray.
+# HINT:
+# Use | inside a string to mean OR (e.g., "Blue|White|Gray")
+# Combine with & to require both "Unlocked" AND one of the colors
+
+unlocked_color_products <- retail_data[
+  __________(retail_data$ProductDescription, "Unlocked") & 
+    __________(retail_data$ProductDescription, "______________________"),
+]
+print(_)
+
