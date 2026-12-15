@@ -469,12 +469,19 @@ data6 |>
 
 # Try it Out #1 : Locate the row indices of products with "Prepaid" in the ProductDescription column using str_which().
 
+ind <- str_which(data6$ProductDescription, "Prepaid") #pick the index first
+print(data6[ind,]) #then print data at index from dataset OR...
+
 data6 |> 
-  filter(str_which(ProductDescription, "Prepaid"))
+  slice(str_which(ProductDescription, "Prepaid")) #use tidyverse slice to do everything at once
 
 # Try it Out #2 : Locate the row indices of products with " Protector" in the ProductDescription column using str_which().
 
-# <YOUR CODE HERE>
+index <- str_which(data6$ProductDescription, "Protector")
+print(data6[index,])
+
+data6 |> 
+  slice(str_which(ProductDescription, "Protector"))
 
 
 # ================================================
@@ -484,13 +491,14 @@ data6 |>
 
 # Example
 # Extract storage sizes from product descriptions
-# storage_sizes <- str_extract(retail_data$ProductDescription, "[0-9]+GB")
-# print(storage_sizes)
+storage_sizes <- str_extract(data6$ProductDescription, "[0-9]+GB")
+print(storage_sizes)
 
 
 # Try it Out #1 : Extract colors using str_extract() from the ProductDescription column.
 
-# <YOUR CODE HERE>
+colors <- str_extract(data6$ProductDescription, "Blue|Purble|White|Black|Gray")
+print(colors)
 
 
 # ================================================
@@ -504,11 +512,11 @@ data6 |>
 # Use str_detect() to check if text contains a specific word or number.
 # Use & to require that BOTH conditions must be true.
 
-blue_128gb_products <- retail_data[
-  __________(retail_data$ProductDescription, "_____") &   # Look for "128GB"
-    __________(retail_data$ProductDescription, "_____"),    # Look for "Blue"
+blue_128gb_products <- data6[
+  str_detect(data6$ProductDescription, "128GB") &   # Look for "128GB"
+    str_detect(data6$ProductDescription, "Blue"),    # Look for "Blue"
 ]
-print(_)
+print(blue_128gb_products)
 
 
 # Problem #2 : Identify the necessary function(s) and code the solution.
@@ -518,9 +526,329 @@ print(_)
 # Use | inside a string to mean OR (e.g., "Blue|White|Gray")
 # Combine with & to require both "Unlocked" AND one of the colors
 
-unlocked_color_products <- retail_data[
-  __________(retail_data$ProductDescription, "Unlocked") & 
-    __________(retail_data$ProductDescription, "______________________"),
+unlocked_color_products <- data6[
+  str_detect(data6$ProductDescription, "Unlocked") & 
+    str_detect(data6$ProductDescription, "Blue|White|Gray"),
 ]
-print(_)
+print(unlocked_color_products)
+
+
+# advanced_string_stater --------------------------------------------------
+
+# Install necessary packages (if not already installed)
+
+# ================================================
+# Activity 1: Fixing Common Typos in Order Details
+# ================================================
+
+# Use str_replace_all() to fix “clothing” typos in the OrderDetails column.
+# Example:
+
+library(readr)
+library(stringr)
+library(dplyr)
+
+# Load dataset
+retail_set8 <- read_csv("data/raw/retail_set8.csv")
+
+# Fix common typos in item descriptions
+# retail_set8 <- retail_set8 %>%
+#   mutate(OrderDetails = str_replace_all(OrderDetails, c("Clothig" = "Clothing")))
+
+
+# Try it Out #1 : Use str_replace_all() to replace "Large" with "Lrg" in the OrderDetails column.
+
+retail_set8 <- retail_set8 |> 
+  mutate(OrderDetails = str_replace_all(OrderDetails, c("Large" = "Lrg")))
+
+# Try it Out #2 : Use str_replace_all() to replace "Color" with "Col" in the OrderDetails column.
+
+retail_set8 <- retail_set8 |> 
+  mutate(OrderDetails = str_replace_all(OrderDetails, c("Color" = "Col")))
+
+
+# ================================================
+# Activity 2: Splitting Product Codes Using str_split()
+# ================================================
+# Assume OrderDetails contains product codes separated by colons and split them into components.
+
+# Example:
+
+# Assuming OrderDetails contains product codes separated by colons
+# Split Product Codes to separate components using str_split()
+# product_components <- str_split(retail_set8$OrderDetails, ": ")
+
+# retail_set8 <- retail_set8 %>%
+#   mutate(ProductCodePart1 = sapply(product_components, `[`, 1),
+#          ProductCodePart2 = sapply(product_components, `[`, 2),
+#          ProductCodePart3 = sapply(product_components, `[`, 3))
+
+
+# Try it Out #1 : Use str_split() to split the product name and color information into separate components.
+
+order_components <- str_split(retail_set8$OrderDetails, "-")
+print(order_components)
+
+# retail_set8 <- retail_set8 |> 
+#   mutate(ProductName = sapply(order_components,`[`,1)) |> 
+#   mutate(ProductSize = sapply(order_components,`[`,2)) |>
+#   mutate(ProductColor = sapply(order_components,`[`,3))
+# 
+# retail_set8
+
+
+retail_set8 |>
+  separate(
+    OrderDetails,
+    into = c("ProductName", "Size", "Color"),
+    sep = "-"
+  ) 
+  
+# ================================================
+# Activity 3: Breaking Down Address Fields Using str_split_fixed()
+# ================================================
+
+# Example:
+
+# Split OrderDetails into separate components: Type and Name using str_split_fixed()
+# split_info <- str_split_fixed(retail_set8$OrderDetails, " ", 2)
+# str_split_fixed() function splits the 'OrderDetails' string by the specified delimiter (\n) into 2 fixed columns.
+
+# retail_set8 <- retail_set8 %>%
+#  mutate(Type = split_info[, 1],    # Extract Type information from the first column
+#         Name = split_info[, 2])     # Extract Name information from the second column
+
+# head(retail_set8)  # Display the first few rows of the transformed data to confirm changes
+
+# Try it Out #1 : Use str_split_fixed() to split the ShippingAddress column to State and Zip parts.
+
+# <YOUR CODE HERE>
+
+# ================================================
+# Activity 4: Combining stringr with dplyr
+# ================================================
+# Clean and standardize text within mutate().
+# Filter orders based on text patterns.
+# Create new columns from parsed text.
+
+# Example:
+
+# Clean and standardize text columns
+# retail_set8 <- retail_set8 %>%
+#   mutate(Info = str_replace_all(Info, " - ", ": ") %>%
+#   mutate(Info = str_squish(Info)))
+
+# Filter based on specific patterns in OrderDetails
+# large_orders <- retail_set8 %>%
+#   filter(str_detect(OrderDetails, "Lg"))
+
+# Create new columns from split text using str_split_fixed()
+# split_details <- str_split_fixed(retail_set8$OrderDetails, ": ", 4)
+
+# retail_set8 <- retail_set8 %>%
+#   mutate(Product = split_details[, 1],
+#          Size = split_details[, 4],
+#          Color = split_details[, 5])
+
+
+# Try it Out #1 : Use str_replace_all() within a dplyr mutate() to clean up the product names and then filter orders based on the pattern "Lg".
+
+# <YOUR CODE HERE>
+
+# ================================================
+# Bringing it all Together
+# ================================================
+
+# Problem #1: Identify the necessary function(s) and code the solution.
+
+# Task:
+# Replace “Size:” with “Size> ” and “Color:” with “Color> ” to standardize the labels.
+# Then split OrderDetails into Product, Size, and Color columns.
+
+# Step 1: Standardize label formatting in OrderDetails
+# HINT: Use str_replace_all() to change how “Size:” and “Color:” are written so they’re easier to split later.
+retail_set8 <- retail_set8 %>%
+  mutate(OrderDetails = __________(OrderDetails, "Size:", "_____")) %>%
+  mutate(OrderDetails = __________(OrderDetails, "Color:", "_____"))  
+
+# Step 2: Split OrderDetails into pieces
+# HINT: Use str_split_fixed() to break the string at ": " — this separates labels from values.
+split_details_final <- __________(retail_set8$OrderDetails, ": ", ___)  
+
+# Step 3: Extract and clean up the values
+# HINT: Use str_trim() to remove any extra spaces from the pieces you just split.
+retail_set8 <- retail_set8 %>%
+  mutate(Product = __________(split_details_final[, 2], side = "both"),  
+         Size    = __________(split_details_final[, 4], side = "both"),    
+         Color   = __________(split_details_final[, 5], side = "both"))    
+
+# Step 4: Preview the cleaned dataset
+print(__________)
+
+
+
+
+# String Manipulation Advanced --------------------------------------------
+
+# Ungraded Lab: String Manipulation Practice
+
+# Install necessary packages (if not already installed)
+# install.packages("tidyverse")  # This line installs the tidyverse package, which includes dplyr and readr.
+
+# Load the tidyverse library & others needed for this activity
+library(tidyverse)  # This loads the tidyverse package, making its functions available.
+library(dplyr)
+library(stringr)
+
+# Load the retail dataset (retail_set7.csv)
+retail_data <- read_csv("data/raw/retail_set7.csv")  # read_csv() from the readr package reads the CSV file into a data frame.
+
+# Examine the data structure
+str(retail_data)  # str() shows the structure of the data frame, including column names and data types. This helps understand the data's organization.
+
+# ================================================
+# Activity 1: Replace and Standardize Text Patterns
+# ================================================
+# Use str_replace() for single replacements and str_replace_all() to handle multiple replacements in one go.
+# Example:
+
+# Load survey dataset
+example_retail_data <- read.csv("retail_set7.csv")
+
+# Use str_replace Assuming retail_data is your dataframe loaded from 'retail_set7.csv'
+# example_retail_data <- example_retail_data %>%
+#  mutate(OrderDetails = str_replace_all(OrderDetails, "-", " "))
+
+# print(head(retail_data))  # Display the first few rows of the transformed data to confirm changes
+
+
+# Try it Out #1 : Use str_replace_all() to standardize the size notations to single letters (e.g., "L" instead of "Large").
+
+retail_data <- retail_data |> 
+  mutate(OrderDetails = str_replace_all(OrderDetails, "Large", "L"))
+
+# Try it Out #2 : Use str_replace_all() to replace the abbreviations with the full color names (e.g., "Blk" instead of "Black").
+
+retail_data <- retail_data |> 
+  mutate(OrderDetails = str_replace_all(OrderDetails, "Blk", "Black"))
+
+
+# ================================================
+# Activity 2: Splitting Text Details
+# ================================================
+# Split OrderDetails by a delimiter into separate parts.
+
+# Example:
+
+# Split OrderDetails by a delimiter into separate columns: Product, Size, and Color
+# split_details <- str_split_fixed(retail_data$OrderDetails, " - ", 3)
+
+# retail_data <- retail_data %>%
+#   mutate(Product = str_replace(split_details[, 1], "Product: ", ""),
+#        Size = str_replace(split_details[, 2], "Size: ", ""),
+#        Color = str_replace(split_details[, 3], "Color: ", ""))
+
+# print(head(retail_data))  # Display the first few rows of the transformed data to confirm changes
+
+
+# Try it Out #1 : Split the OrderDetails column by a delimiter to extract the color information into a new column.
+retail_data <- retail_data |> 
+  mutate(OrderDetails = str_replace_all(OrderDetails, "T-Shirt", "Tshirt")) #rmoving - from T-shirt
+
+split_details <- str_split_fixed(retail_data$OrderDetails, "-", 3) #spliting coloumn on -
+
+retail_data_separated <- retail_data |> 
+  mutate(
+    Product = str_replace(split_details[,1], "Product: ", ""), #assing split values and rmove extras
+    Size = str_replace(split_details[,2], "Size: ", ""),
+    Color = str_replace(split_details[,3], "Color: ", ""),
+  )
+
+# Another way of spliting data
+# retail_data |> 
+#   mutate(OrderDetails = str_replace_all(OrderDetails, "T-Shirt", "Tshirt")) |> 
+#   separate(
+#     OrderDetails,
+#     into = c("Product", "Size", "Color"),
+#     sep = "-"
+  # ) |> 
+  # mutate(
+  #   Product = str_replace_all(Product, "Product: ", ""),
+  #   Size = str_replace_all(Size, "Size: ", ""),
+  #   Color = str_replace_all(Color, "Color: ", "")
+  # )
+
+# Try it Out #2 : Split the OrderDetails column to extract the size information into a new column.
+
+# <YOUR CODE HERE>
+
+
+# ================================================
+# Activity 3: Extract and Organize Data Clearly with dplyr
+# ================================================
+# Use str_split_fixed() within a mutate() function to create a new column for size.
+
+# Example
+# retail_data <- retail_data %>%
+#   mutate(Size = str_replace(str_split_fixed(OrderDetails, " - ", 3)[, 2], "Size: ", ""))  # #Extract size information properly
+
+# print(head(retail_data))  # Display the first few rows of the new 'Size' column data
+
+# Try it Out #1 : Use str_split_fixed() to create a new column for the product names.
+
+retail_data |> 
+  mutate(Product = str_replace(str_split_fixed(OrderDetails, "-", 3)[,1], "Product: ", "")) 
+
+# Try it Out #2 : Extract the first part of the ShippingAddress column using str_split_fixed().
+
+retail_data |> 
+  mutate(Zip = str_split_fixed(ShippingAddress, " ", 6)[,1])
+
+
+# ================================================
+# Activity 4: Final Polishing and Formatting Check
+# ================================================
+# Use str_trim() to clean up spaces.
+
+# Example
+# retail_data <- retail_data %>%
+#   mutate(CustomerID = str_trim(CustomerID, side = "both"),
+#         OrderDetails = str_trim(OrderDetails, side = "both"),
+#         ShippingAddress = str_trim(ShippingAddress, side = "both"))
+
+# print(head(retail_data))
+
+
+# Try it Out #1 : Use str_replace_all() and regex to remove trailing punctuation.
+
+# <YOUR CODE HERE>
+
+# ================================================
+# Bringing it all Together
+# ================================================
+
+# Problem #1: Identify the necessary function(s) and code the solution.
+
+# Step 1: Split OrderDetails into separate columns: Product, Size, and Color
+# HINT: Use str_split_fixed to split by " - " into exactly 3 columns
+split_details_final <- str_split_fixed(retail_data$OrderDetails, "-", 3)
+
+# Step 2: Add new columns by cleaning each split piece
+# HINT: Use str_replace to remove "Product: ", "Size: ", and "Color: "
+retail_data <- retail_data %>%
+  mutate(Product = str_replace(split_details_final[, 1], "Product: ", ""),
+         Size = str_replace(split_details_final[, 2], "Size: ", ""),
+         Color = str_replace(split_details_final[, 3], "Color: ", ""))
+
+# Step 3: Standardize and clean the original OrderDetails column
+# HINT: Use str_replace_all to fix abbreviations and remove labels
+retail_data <- retail_data %>%
+  mutate(OrderDetails = str_replace_all(OrderDetails, "Blk", "Black")) %>%
+  mutate(OrderDetails = str_replace_all(OrderDetails, "-", " ")) %>%
+  mutate(OrderDetails = str_replace_all(OrderDetails, "Size: ", "")) %>%
+  mutate(OrderDetails = str_replace_all(OrderDetails, "Color: ", ""))  
+
+# Step 4: Preview the result to confirm your changes
+print(retail_data)
+
 
