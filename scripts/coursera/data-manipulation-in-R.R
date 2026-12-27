@@ -1110,3 +1110,58 @@ clean_retail_data <- unique(retail_data)
 # Step 2: Check how many duplicates were removed
 # HINT: Subtract the number of rows in the cleaned data from the original
 nrow(retail_data) - nrow(clean_retail_data)  # This will give you the count of duplicates removed
+
+
+
+#==========================================================================
+
+# PRACTICE SET ------------------------------------------------------------
+
+#==========================================================================
+
+# Load the tidyverse library
+if(!require(pacman)) install.packages("pacman")
+pacman::p_load(tidyverse) 
+
+# Load the  dataset (Practice_set12_P1.csv) into healthcare_data
+healthcare_data <- read_csv("data/raw/Practice_set12_P1.csv")
+
+# Examine the data structure
+healthcare_data
+str(healthcare_data)  # str() shows the structure of the data frame, including column names and data types. This helps understand the data's organization.
+
+# ================================================
+# Activity 1: Standardize Date and Time Fields (using tidyr, stringr, and dplyr)
+# ================================================
+# First, use tidyr::separate() to split AdmissionDate and DischargeDate columns into parts (day, month, year).
+# Next, use tidyr::unite() to recombine these parts into a standard YYYY-Month-DD format.
+# You might also need to use stringr::str_extract() if certain formats require additional extraction.
+
+# CODE HERE
+
+
+# ================================================
+# Activity 2: Transform Combined Address Fields into Structured Components
+# ================================================
+# Use tidyr::separate() to split PatientAddress into structured columns clearly: Street, City, State, ZIP.
+
+# CODE HERE
+
+
+# ================================================
+# Activity 3: Clearly Extract Procedure Details from Text Descriptions
+# ================================================
+# Extract ProcedureCode, ProcedureType, and ProcedureDetail fields clearly from ProcedureDescription using tidyverse and clearly formulated regex expressions (stringr::str_extract() or tidyr::extract() with regex)..
+
+
+
+# CODE HERE
+
+
+# ================================================
+# Activity 4: Creating Calculated Fields to Support Analysis
+# ================================================
+# Compute TotalCharge clearly by multiplying UnitCharge × Quantity of each Procedure.
+
+
+# CODE HERE
