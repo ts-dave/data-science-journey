@@ -1121,7 +1121,10 @@ nrow(retail_data) - nrow(clean_retail_data)  # This will give you the count of d
 
 # Load the tidyverse library
 if(!require(pacman)) install.packages("pacman")
-pacman::p_load(tidyverse) 
+pacman::p_load(
+  tidyverse,
+  janitor
+) 
 
 # Load the  dataset (Practice_set12_P1.csv) into healthcare_data
 healthcare_data <- read_csv("data/raw/Practice_set12_P1.csv")
@@ -1136,16 +1139,49 @@ str(healthcare_data)  # str() shows the structure of the data frame, including c
 # First, use tidyr::separate() to split AdmissionDate and DischargeDate columns into parts (day, month, year).
 # Next, use tidyr::unite() to recombine these parts into a standard YYYY-Month-DD format.
 # You might also need to use stringr::str_extract() if certain formats require additional extraction.
+healthcare_data <- healthcare_data |> 
+  separate_wider_delim(
+    cols = AdmissionDate,
+    delim = "-",
+    names = c("day", "month","year")
+  ) |> 
+  unite(
+    col = AdmissionDate,
+    day, month, year,
+    sep = "-",
+  )
 
-# CODE HERE
-
+healthcare_data <- healthcare_data |> 
+  separate_wider_delim(
+    cols = DischargeDate,
+    delim = "-",
+    names = c("day", "month", "year"),
+  ) |> 
+  unite(
+    col = DischargeDate,
+    day, month, year,
+    sep = "-"
+  )
 
 # ================================================
 # Activity 2: Transform Combined Address Fields into Structured Components
 # ================================================
 # Use tidyr::separate() to split PatientAddress into structured columns clearly: Street, City, State, ZIP.
 
-# CODE HERE
+healthcare_data <- healthcare_data |> 
+  separate_wider_delim(
+    cols = PatientAddress,
+    names = c("street", "city", "State"),
+    delim = ","
+  ) |> 
+  mutate(across(where(is.character), str_trim)) |> 
+  separate_wider_delim(
+    cols = State,
+    names = c("State", "Zip"),
+    delim = " ",
+    too_few = "align_start"
+  ) |> 
+  clean_names()
 
 
 # ================================================
@@ -1153,10 +1189,15 @@ str(healthcare_data)  # str() shows the structure of the data frame, including c
 # ================================================
 # Extract ProcedureCode, ProcedureType, and ProcedureDetail fields clearly from ProcedureDescription using tidyverse and clearly formulated regex expressions (stringr::str_extract() or tidyr::extract() with regex)..
 
-
-
-# CODE HERE
-
+healthcare_data <- healthcare_data |> 
+  select(procedure_description) |> 
+  separate_wider_delim(
+    cols = procedure_description,
+    names = c("procedure_code", "procedure_type", "procedure_detail"),
+    delim = " - ",
+    too_few = "align_start",
+    too_many = "merge"
+  )
 
 # ================================================
 # Activity 4: Creating Calculated Fields to Support Analysis
@@ -1164,4 +1205,233 @@ str(healthcare_data)  # str() shows the structure of the data frame, including c
 # Compute TotalCharge clearly by multiplying UnitCharge × Quantity of each Procedure.
 
 
-# CODE HERE
+TotalCharge <- UniteCharge * Quantity
+
+
+# Ungraded Lab: Handling Missing Data, Duplicate Entries, and Outliers in Retail Sales Data
+
+# Load the retail dataset (Practice_set12_P2.csv)
+retail_data <- read_csv("data/raw/Practice_set12_P2.csv")  # read_csv() from the readr package reads the CSV file into a data frame.
+
+# Examine the data structure
+str(retail_data)  # str() shows the structure of the data frame, including column names and data types. This helps understand the data's organization.
+
+# ================================================
+# Activity 1: Fill in Missing Values
+# ================================================
+# Calculate median prices per product and use these to fill missing price values.
+median_prices <-  retail_data |> 
+  group_by(ProductDescription) |> 
+  summarise(median_price = median(Price, na.rm = TRUE))
+
+retail_data |> 
+  is.na() |> 
+  colSums()
+
+retail_data |> 
+  filter(is.na(Rating) | is.na(Quantity))
+
+# Impute missing price values with median prices
+retail_data <- retail_data |> 
+  left_join(median_prices, by = "ProductDescription") |> 
+  mutate(Price = if_else(is.na(Price), median_price, Price))
+
+# Replace any missing quantities with a default value of 1.
+retail_data <- retail_data |> 
+  mutate(Quantity = if_else(is.na(Quantity), 1, Quantity))
+
+# ================================================
+# Activity 2: Clean Up Duplicate Records
+# ================================================
+# Identify duplicate orders (same CustomerID, OrderDate, ProductDescription).
+# Remove duplicates with distinct().
+
+retail_data <- retail_data |> 
+  distinct(CustomerID, OrderDate, ProductDescription)
+  
+
+# ================================================
+# Activity 3: Adjust Problematic Outliers
+# ================================================
+# Identify your 1st and 99th percentile price points as upper/lower thresholds.
+price_thresholds <- quantile(retail_data$Price, probs = c(0.01, 0.99), na.rm = TRUE)
+quantity_thresholds <- quantile(retail_data$Quantity, probs = c(0.01, 0.99), na.rm = TRUE)
+
+price_lower_limit <- quantile(retail_data$Price, probs = 0.01)
+price_upper_limit <- quantile(retail_data$Price, probs = 0.09)
+quantity_lower_limit <- quantile(retail_data$Quantity, probs = 0.09)
+
+
+#Adjust Price and Quantity logically based on identified outliers.
+retail_data <- # <YOUR CODE HERE>
+
+# ================================================
+# Activity 4: Summarize and Validate Your Improvement
+# ================================================
+# Provide overall descriptive summaries (average, min, max) clearly showing data is analysis-ready.
+# Clearly illustrate the number of orders by products.
+# Create numeric summaries to show Price and Quantity improvements after outlier adjustments.
+
+# <YOUR CODE HERE>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+# Final Practice Project ---------------------------------------------------------------
+
+# ================================================
+# Final Project Implemenation
+# ================================================
+
+# ================================================
+# Graded Challenge 1: Handle missing values using specified rules (20 points)
+# ================================================
+
+# Please do not change the variable names in this lab, as this could result in
+# the autograder not registering your code correctly.
+
+# Missing values (20 points)
+# First, import all dependencies and your dataset into a new df called retail_df
+library(readr)
+library(dplyr)
+library(tidyr)
+library(stringr)
+
+retail_df <- read_csv("retail_set12.csv")
+
+# Next:
+#1. Identify missing values: Use functions like is.na() and sum() to assess the extent of missing data in each column.
+
+# Check for missing values
+first_missing_values <- colSums(is.na(retail_df))
+
+#2. Impute missing values: For numerical columns, use the mean or median to replace NAs. For categorical columns, use the mode or a placeholder like "Unknown."
+
+# Impute missing 'UnitPrice' with the median
+retail_df$UnitPrice <- ifelse(
+  is.na(retail_df$UnitPrice),
+  median(retail_df$UnitPrice, na.rm = TRUE),
+  retail_df$UnitPrice
+)
+
+#3. Impute missing values in the UnitPrice with median and Quantity column with the mean.
+
+# Impute missing 'Quantity' with the mean
+retail_df$Quantity <- ifelse(
+  is.na(retail_df$Quantity),
+  mean(retail_df$Quantity, na.rm = TRUE),
+  retail_df$Quantity
+)
+
+# Final Missing Values Check 
+final_missing_values <- colSums(is.na(retail_df))
+
+
+# ================================================
+# Graded Challenge 2: Customer Analysis
+# (20 points)
+# ================================================
+
+#Duplicates and outliers
+### Graded Challenge 2###
+
+#1. Remove duplicates based on 'CustomerID', 'OrderDate', and 'ProductDescription' columns.
+#2. Check for duplicates.
+#3. Treat outliers: For the purposes of this lab, treat values outside 1.5 times the interquartile range as outliers and remove the corresponding rows. 
+
+#1. Remove duplicates based on 'CustomerID', 'OrderDate', and 'ProductDescription' columns.
+retail_df <- retail_df |>
+  distinct(CustomerID, OrderDate, ProductDescription, .keep_all = TRUE)
+
+#2. Check for duplicates.
+duplicates <- retail_df |>
+  add_count(CustomerID, OrderDate, ProductDescription, name = "duplicate_count") |>
+  filter(duplicate_count > 1) |>
+  select(-duplicate_count)
+
+print(duplicates)
+
+#3. Treat outliers: For the purposes of this lab, treat values outside 1.5 times the interquartile range as outliers and remove the corresponding rows. The solutions file will show two approaches for doing this.
+
+#Check before removing outliers
+print(summary(retail_df))
+
+# Remove rows with UnitPrice or Quantity outside the 1.5-times-IQR bounds
+retail_df <- retail_df |>
+  filter(
+    UnitPrice >= quantile(UnitPrice, 0.25, na.rm = TRUE) - 1.5 * IQR(UnitPrice, na.rm = TRUE),
+    UnitPrice <= quantile(UnitPrice, 0.75, na.rm = TRUE) + 1.5 * IQR(UnitPrice, na.rm = TRUE),
+    Quantity >= quantile(Quantity, 0.25, na.rm = TRUE) - 1.5 * IQR(Quantity, na.rm = TRUE),
+    Quantity <= quantile(Quantity, 0.75, na.rm = TRUE) + 1.5 * IQR(Quantity, na.rm = TRUE)
+  )
+
+# View cleaned data
+head(retail_df)
+
+
+# ================================================
+# Graded Challenge 3: Standardize Date/Time Formats (20 points)
+# ================================================
+
+# Use str_replace_all to expand street abbreviations
+
+#1. Replace "Ln" with "Lane" in the Address column
+
+retail_df <- retail_df %>%
+  mutate(Address = str_replace_all(Address,"Ln", "Lane"))
+
+#2. Replace "Blvd" with "Boulevard" in the Address column
+retail_df <- retail_df %>%
+  mutate(Address = str_replace_all(Address, "Blvd", "Boulevard"))
+
+
+# ================================================
+# Graded Challenge 4: Transform combined fields into structured components (20 points)
+# ================================================
+
+#1 Separate the 'Address' column into 'StreetNumber','StreetName','StreetType', 'City', 'State', and 'Zip'
+# Separate the address components
+retail_df <- retail_df %>%
+  separate(
+    col = Address,
+    into = c("StreetNumber", "StreetName", "StreetType", "City", "State", "Zip"),
+    sep = " ", extra = "merge")
+
+#2.Split the FullName column into FirstName and LastName using a space as the separator, taking into account edge cases with middle names.
+
+# Separate the name components
+retail_df <- retail_df %>%
+  separate(
+    col = FullName,
+    into = c("FirstName", "LastName"),
+    sep = " ", extra = "merge")
+
+print(retail_df)
+
+# ================================================
+# Graded Challenge 5: Create required calculated fields (20 points)
+# ================================================
+
+#1.Create the Total Revenue field.
+## Calculate 'TotalRevenue'
+retail_df <- retail_df %>%
+    mutate(TotalRevenue =  Quantity * UnitPrice) # YOUR CODE HERE - please use the field name TotalRevenue exactly and do not change it.
+
+#2.Create a EuroPrice field calculating the UnitPrice in Euros (1 USD = 0.92 EUR).
+## Add a column for UnitPrice in Euros. Call it EuroPrice (assuming 1 USD = 0.92 EUR)
+
+retail_df <- retail_df %>%
+  mutate(EuroPrice = UnitPrice * 0.92)  # YOUR CODE HERE - please use the field name EuroPrice exactly and do not change it.
